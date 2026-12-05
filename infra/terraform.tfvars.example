@@ -1,0 +1,4 @@
+location        = "eastus"
+environment     = "prod"
+app_name        = "ado-rca-webhook"
+container_image = "myacr.azurecr.io/ado-rca-webhook:1.0.0"

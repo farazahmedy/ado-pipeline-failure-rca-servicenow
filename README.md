@@ -3,7 +3,7 @@
 [![Azure DevOps](https://img.shields.io/badge/Azure_Pipelines-0078D4?style=for-the-badge&logo=azure-devops&logoColor=white)](https://azure.microsoft.com/en-us/products/devops/pipelines/)
 [![ServiceNow](https://img.shields.io/badge/ServiceNow-81B5A1?style=for-the-badge&logo=servicenow&logoColor=white)](https://www.servicenow.com/)
 [![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
-[![Bicep IaC](https://img.shields.io/badge/Azure_Bicep-0078D4?style=for-the-badge&logo=microsoftazure&logoColor=white)](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/)
+[![Terraform](https://img.shields.io/badge/Terraform-7B42BC?style=for-the-badge&logo=terraform&logoColor=white)](https://www.terraform.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
 Enterprise-grade **event-driven CI/CD incident automation** that listens to Azure DevOps pipeline failures, extracts failing stage/task logs, performs **deterministic + optional AI Root Cause Analysis (RCA)** with secret redaction, deduplicates and creates **ServiceNow Incidents**, and dispatches rich **Microsoft Teams / Slack** failure alerts.
@@ -52,9 +52,14 @@ ado-pipeline-failure-rca-servicenow/
 │   ├── notifier.mjs                             # Microsoft Teams & Slack notification formatter
 │   └── server.mjs                               # Production HTTP webhook server (/healthz, /webhooks/ado-pipeline)
 ├── pipelines/
-│   └── azure-pipelines-failure-hook-sample.yml  # Example CI pipeline + post-failure diagnostics
+│   ├── azure-pipelines-failure-hook-sample.yml  # Example CI pipeline + post-failure diagnostics
+│   └── terraform-deploy.yml                     # Multi-stage Terraform Validate/Plan/Apply pipeline
 ├── infra/
-│   └── main.bicep                               # Azure Container Apps + Key Vault + Log Analytics IaC
+│   ├── versions.tf                              # Terraform & azurerm ~> 4.0 provider config
+│   ├── variables.tf                             # Input variables & validation
+│   ├── main.tf                                  # Container App + Key Vault + RBAC + Log Analytics
+│   ├── outputs.tf                               # Webhook FQDN & Key Vault URI outputs
+│   └── terraform.tfvars.example                 # Example environment tfvars
 ├── scripts/
 │   └── register-ado-service-hook.ps1            # PowerShell script to register ADO Service Hook subscription
 ├── tests/
@@ -91,12 +96,13 @@ npm test
 npm start
 ```
 
-### 3. Deploy to Azure (Bicep IaC)
+### 3. Deploy to Azure (Terraform IaC)
 ```bash
-az deployment group create \
-  --resource-group rg-devops-automation-prod \
-  --template-file infra/main.bicep \
-  --parameters appName=ado-rca-webhook environment=prod
+cd infra
+cp terraform.tfvars.example terraform.tfvars
+terraform init
+terraform plan -out=tfplan
+terraform apply tfplan
 ```
 
 ### 4. Register the Azure DevOps Service Hook
