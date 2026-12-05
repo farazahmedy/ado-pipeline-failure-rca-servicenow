@@ -1,0 +1,16 @@
+{
+  "name": "ado-pipeline-failure-rca-servicenow",
+  "version": "1.0.0",
+  "description": "Azure DevOps pipeline failure webhook orchestrator with automated RCA, secret redaction, ServiceNow incident deduplication, and Teams/Slack notifications.",
+  "type": "module",
+  "main": "src/server.mjs",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "author": "Faraz Ahmed",
+  "license": "MIT"
+}
